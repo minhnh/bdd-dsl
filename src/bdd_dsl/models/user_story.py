@@ -420,7 +420,14 @@ class ScenarioVariantModel(IHasClause):
         assert scene_id is not None and isinstance(scene_id, URIRef), (
             f"ScenarioVariant '{var_id}' does not refer to a Scene"
         )
-        self.scene = scene_models.SceneModel(graph=full_graph, scene_id=scene_id)
+        component_ids = set(full_graph.objects(var_id, URI_BDD_PRED_HAS_SCENE))
+        if not component_ids:
+            raise ValueError(f"ScenarioVariant '{var_id}' does not select any scene components")
+        self.scene = scene_models.SceneModel(
+            graph=full_graph,
+            scene_id=scene_id,
+            component_ids=component_ids,  # pyright: ignore[reportArgumentType]
+        )
 
         us_ids = list(us_graph.subjects(object=var_id, predicate=URI_BDD_PRED_HAS_AC))
         assert len(us_ids) == 1 and isinstance(us_ids[0], URIRef), (
